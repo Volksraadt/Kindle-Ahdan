@@ -3,7 +3,7 @@
 # dengan kernel yang dibangun ulang, dan bungkus jadi paket Odin (.tar.md5).
 #
 # Butuh: ~150 GB disk kosong, RAM 16 GB (atau 8 GB + swap 16 GB), 3-8 jam build pertama.
-set -uo pipefail
+set -o pipefail
 SRC=${SRC:-/src}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 DATE=$(date +%Y%m%d)
@@ -18,14 +18,16 @@ for p in "$HERE"/patches/kernel/*.patch; do
   (cd kernel/samsung/gtexslte && git apply --check "$p" 2>/dev/null && git apply "$p" && echo "[rom] patch kernel: $(basename "$p")") || true
 done
 
-set +u; source build/envsetup.sh; set -u
+# envsetup.sh/brunch LineageOS tidak aman dengan `set -u`, jadi dimatikan sampai brunch selesai.
+set +u
+source build/envsetup.sh
 # Catatan: brunch kadang gagal di tahap paket recovery (OSError Errno 2 di
 # add_img_to_target_files). Itu bug lama yang diketahui; system.img sudah jadi
 # di titik itu, jadi kita lanjut selama system.img ada.
 brunch gtexslte || echo "[rom] brunch selesai dengan error, cek apakah system.img terbentuk..."
 [ -f "$PRODUCT/system.img" ] || { echo "[rom] GAGAL: system.img tidak ada. Lihat log di atas."; exit 1; }
 
-set -e  # mulai sini, error apa pun langsung menghentikan build
+set -eu  # mulai sini, error apa pun langsung menghentikan build
 
 # Kernel in-tree dari brunch belum tentu boot; bangun ulang secara terpisah (rekomendasi jedld).
 SRC=$SRC OUT=$PRODUCT/kernel-smt285 bash "$HERE/scripts/build_kernel.sh"
