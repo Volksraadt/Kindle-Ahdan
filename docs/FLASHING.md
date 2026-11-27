@@ -25,6 +25,16 @@
 
 ROM ini dibuat di atas bootloader/modem stock AQH1, jadi samakan dulu firmware-nya.
 
+**Tablet kamu masih Android 5.1.1? Itu normal.** Samsung tidak pernah merilis update di atas
+Android 5.1.1 untuk SM-T285, dan firmware dasar yang dibutuhkan (AQH1) juga Android 5.1.1.
+Cek *Pengaturan > Tentang perangkat > Nomor versi*:
+
+- Berakhiran `AQH1`: langsung lompat ke langkah 3.
+- Kode lain (misalnya `AQH3`, `AQB1`, dll.): flash AQH1 di langkah 2. Selama huruf ke-5 kodenya
+  sama-sama `0` (`T285XXU0...`), versi bootloader-nya sama, jadi Odin tidak akan menolak.
+  Kalau Odin gagal dengan `SW REV CHECK FAIL`, pakai firmware stock terbaru yang bootloader-nya
+  sama dengan milikmu, jangan memaksakan AQH1.
+
 ## 2. Flash firmware stock AQH1 (kalau firmware kamu beda)
 
 1. Matikan tablet. Masuk **Download Mode**: tahan **Volume Bawah + Home + Power**, lalu tekan
