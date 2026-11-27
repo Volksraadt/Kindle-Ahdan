@@ -19,4 +19,10 @@ if [ -z "${C:-}" ]; then
 fi
 # Tidak ketemu commit sebelum PIN_DATE (mis. branch ditulis ulang): biarkan di HEAD.
 [ -n "${C:-}" ] || { echo "[pin] LEWAT $REPO_PROJECT (tetap di HEAD)"; exit 0; }
+# Branch yang ditulis ulang (rebase ke upstream baru, mis. openssh/nano Juni-Juli 2019) membuat
+# commit "sebelum PIN_DATE" berupa commit upstream murni tanpa file build Android. Lewati repo itu.
+if ! git cat-file -e "$C:Android.mk" 2>/dev/null && ! git cat-file -e "$C:Android.bp" 2>/dev/null \
+   && { git cat-file -e "HEAD:Android.mk" 2>/dev/null || git cat-file -e "HEAD:Android.bp" 2>/dev/null; }; then
+  echo "[pin] LEWAT $REPO_PROJECT (branch ditulis ulang, tetap di HEAD)"; exit 0
+fi
 git checkout -q --detach "$C" && echo "[pin] $REPO_PROJECT -> $(git log -1 --format='%h %cd' --date=short)"
