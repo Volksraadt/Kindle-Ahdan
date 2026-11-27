@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SMT285-OS local manifest, dipakai di atas manifest jedld/android (cm-14.1).
+
+  Masalah yang diperbaiki:
+  - jedld/hardware_sprd (cm-14.1) sudah TIDAK ADA di GitHub, jadi `repo sync`
+    dari manifest asli gagal. Diganti dengan fork linux-t285/hardware_sprd,
+    dipin ke commit a8d70ce (3 Jul 2017), commit terakhir sebelum port ke
+    aosp-8.0 dimulai, yang masih berisi patch kompatibilitas gtexslte dari jedld.
+
+  Kalau build gagal di hardware/sprd, ganti blok di bawah dengan alternatif:
+    <project path="hardware/sprd" name="ngoquang2708/android_hardware_sprd"
+             remote="github" revision="cm-14.1" />
+-->
+<manifest>
+  <remove-project name="jedld/hardware_sprd" />
+  <project path="hardware/sprd" name="linux-t285/hardware_sprd" remote="github"
+           revision="a8d70ce1699f4ab6069f0dbe161ff8a7edb866e9" upstream="main" />
+</manifest>

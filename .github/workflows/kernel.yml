@@ -1,0 +1,41 @@
+name: Build kernel SM-T285
+
+on:
+  push:
+    paths: ["patches/kernel/**", "scripts/build_kernel.sh", ".github/workflows/kernel.yml"]
+  workflow_dispatch:
+    inputs:
+      kernel_branch:
+        description: "Branch kernel jedld/kernel_samsung_gtexslte"
+        default: "performance_2"
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pasang dependensi host
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -q
+          sudo apt-get install -y -q bc lzop libssl-dev device-tree-compiler libc6:i386 libstdc++6:i386
+
+      - name: Ambil kernel + toolchain
+        run: |
+          git clone --depth 1 -b "${{ github.event.inputs.kernel_branch || 'performance_2' }}" \
+            https://github.com/jedld/kernel_samsung_gtexslte kernel
+          git clone --depth 1 -b cm-14.1 \
+            https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9 tc
+
+      - name: Build
+        run: |
+          KERNEL_DIR=$PWD/kernel \
+          CROSS_COMPILE=$PWD/tc/bin/arm-linux-androideabi- \
+          OUT=$PWD/out bash scripts/build_kernel.sh
+          (cd out && sha256sum zImage dt.img modules/*.ko > SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smt285-kernel-${{ github.sha }}
+          path: out/
