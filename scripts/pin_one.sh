@@ -17,5 +17,6 @@ done
 if [ -z "${C:-}" ]; then
   git fetch -q --unshallow "$REPO_REMOTE" "$BR" 2>/dev/null; C=$(pick)
 fi
-[ -n "${C:-}" ] || { echo "[pin] GAGAL $REPO_PROJECT"; exit 1; }
+# Tidak ketemu commit sebelum PIN_DATE (mis. branch ditulis ulang): biarkan di HEAD.
+[ -n "${C:-}" ] || { echo "[pin] LEWAT $REPO_PROJECT (tetap di HEAD)"; exit 0; }
 git checkout -q --detach "$C" && echo "[pin] $REPO_PROJECT -> $(git log -1 --format='%h %cd' --date=short)"
