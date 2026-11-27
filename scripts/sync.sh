@@ -17,7 +17,12 @@ cp -f "$HERE"/local_manifests/*.xml .repo/local_manifests/
 # Diulang otomatis karena repo sync sering putus di koneksi lambat.
 for i in 1 2 3 4 5; do
   if python3 "$(command -v repo)" sync -c -j"$JOBS" --force-sync --no-tags --no-clone-bundle; then
-    echo "[sync] selesai"; exit 0
+    echo "[sync] selesai, pin repo LineageOS ke ${PIN_DATE:-2019-03-01} (era fork jedld)..."
+    export PIN_DATE=${PIN_DATE:-2019-03-01}
+    PIN_SCRIPT="$HERE/scripts/pin_one.sh" python3 "$(command -v repo)" forall -j"$JOBS" -c 'bash "$PIN_SCRIPT"' 2>&1 | tee pin.log | tail -5 || true
+    echo "[sync] $(grep -c '^\[pin\] LineageOS' pin.log) repo dipin"
+    grep -q '^\[pin\] GAGAL' pin.log && { echo "[sync] ada repo yang gagal dipin:"; grep GAGAL pin.log; exit 1; }
+    exit 0
   fi
   echo "[sync] gagal (percobaan $i), ulang lagi dalam 30 detik..."; sleep 30
 done

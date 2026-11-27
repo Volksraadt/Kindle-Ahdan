@@ -88,6 +88,6 @@ jobs:
       - name: Status
         if: steps.build.outcome != 'success'
         run: |
-          echo "::warning::Build belum selesai (kemungkinan kena batas waktu). ccache sudah disimpan, klik Re-run all jobs untuk melanjutkan."
+          echo "::warning::Build belum selesai. Kalau log berakhir karena batas waktu, klik Re-run all jobs (ccache sudah disimpan). Kalau ada error compile, lihat log di bawah."
           tail -60 build.log
           exit 1
