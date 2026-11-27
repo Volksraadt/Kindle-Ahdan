@@ -30,7 +30,7 @@ Android 5.1.1 untuk SM-T285, dan firmware dasar yang dibutuhkan (AQH1) juga Andr
 Cek *Pengaturan > Tentang perangkat > Nomor versi*:
 
 - Berakhiran `AQH1`: langsung lompat ke langkah 3.
-- Kode lain (misalnya `AQH3`, `AQB1`, dll.): flash AQH1 di langkah 2. Selama huruf ke-5 kodenya
+- Kode lain (misalnya `AQH3`, `AQB1`, dll.): flash AQH1 di langkah 2. Selama angka setelah `XXU`
   sama-sama `0` (`T285XXU0...`), versi bootloader-nya sama, jadi Odin tidak akan menolak.
   Kalau Odin gagal dengan `SW REV CHECK FAIL`, pakai firmware stock terbaru yang bootloader-nya
   sama dengan milikmu, jangan memaksakan AQH1.
