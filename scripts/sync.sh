@@ -21,6 +21,7 @@ for i in 1 2 3 4 5; do
     export PIN_DATE=${PIN_DATE:-2019-03-01}
     PIN_SCRIPT="$HERE/scripts/pin_one.sh" python3 "$(command -v repo)" forall -j"$JOBS" -c 'bash "$PIN_SCRIPT"' 2>&1 | tee pin.log | tail -5 || true
     echo "[sync] $(grep -c '^\[pin\] LineageOS' pin.log) repo dipin"
+    grep '^\[pin\] LEWAT' pin.log || true
     grep -q '^\[pin\] GAGAL' pin.log && { echo "[sync] ada repo yang gagal dipin:"; grep GAGAL pin.log; exit 1; }
     exit 0
   fi

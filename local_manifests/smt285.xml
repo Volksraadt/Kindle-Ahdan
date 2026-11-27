@@ -16,4 +16,10 @@
   <remove-project name="jedld/hardware_sprd" />
   <project path="hardware/sprd" name="linux-t285/hardware_sprd" remote="github"
            revision="a8d70ce1699f4ab6069f0dbe161ff8a7edb866e9" upstream="main" />
+
+  <!-- Branch cm-14.1 nano ditulis ulang Juli 2019 dan butuh libssh yang lebih baru dari
+       snapshot Maret 2019. Pakai branch lama yang setara dengan era fork jedld. -->
+  <remove-project name="LineageOS/android_external_nano" />
+  <project path="external/nano" name="LineageOS/android_external_nano" remote="github"
+           revision="cm-14.1_old" />
 </manifest>
