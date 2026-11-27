@@ -19,4 +19,4 @@ case "$MODE" in
 esac
 
 docker run --rm -it -v "$WORK":/src -e JOBS="${JOBS:-$(nproc)}" -e INSECURE_ADB="${INSECURE_ADB:-0}" \
-  smt285-builder bash -lc "$CMD"
+  smt285-builder bash -c "$CMD"

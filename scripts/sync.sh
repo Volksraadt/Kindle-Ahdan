@@ -7,7 +7,9 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 
 mkdir -p "$SRC" && cd "$SRC"
 if [ ! -d .repo ]; then
-  python3 "$(command -v repo)" init -u https://github.com/jedld/android.git -b cm-14.1 --depth=1
+  # Lewati prebuilt macOS/MIPS yang tidak dipakai, hemat beberapa GB.
+  python3 "$(command -v repo)" init -u https://github.com/jedld/android.git -b cm-14.1 --depth=1 \
+    -g "${REPO_GROUPS:-default,-darwin,-mips,-notdefault}"
 fi
 mkdir -p .repo/local_manifests
 cp -f "$HERE"/local_manifests/*.xml .repo/local_manifests/

@@ -7,7 +7,8 @@ set -uo pipefail
 SRC=${SRC:-/src}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 DATE=$(date +%Y%m%d)
-PRODUCT=$SRC/out/target/product/gtexslte
+OUTD=${OUT_DIR:-$SRC/out}
+PRODUCT=$OUTD/target/product/gtexslte
 cd "$SRC"
 
 [ -n "${USE_CCACHE:-}" ] && command -v ccache >/dev/null && ccache -M 50G >/dev/null || true
@@ -24,8 +25,10 @@ set +u; source build/envsetup.sh; set -u
 brunch gtexslte || echo "[rom] brunch selesai dengan error, cek apakah system.img terbentuk..."
 [ -f "$PRODUCT/system.img" ] || { echo "[rom] GAGAL: system.img tidak ada. Lihat log di atas."; exit 1; }
 
+set -e  # mulai sini, error apa pun langsung menghentikan build
+
 # Kernel in-tree dari brunch belum tentu boot; bangun ulang secara terpisah (rekomendasi jedld).
-SRC=$SRC OUT=$PRODUCT/kernel-smt285 "$HERE/scripts/build_kernel.sh"
+SRC=$SRC OUT=$PRODUCT/kernel-smt285 bash "$HERE/scripts/build_kernel.sh"
 mkdir -p "$PRODUCT/root/lib/modules"
 cp -f "$PRODUCT"/kernel-smt285/modules/*.ko "$PRODUCT/root/lib/modules/"
 
@@ -34,14 +37,24 @@ if [ "${INSECURE_ADB:-0}" = "1" ]; then
   sed -i 's/^ro.adb.secure=1/ro.adb.secure=0/; s/^ro.secure=1/ro.secure=0/' "$PRODUCT/root/default.prop"
 fi
 
-MKBOOTFS=$SRC/out/host/linux-x86/bin/mkbootfs
-MINIGZIP=$SRC/out/host/linux-x86/bin/minigzip
-DEGAS=$SRC/out/host/linux-x86/bin/degas-mkbootimg
-"$MKBOOTFS" "$PRODUCT/root" | "$MINIGZIP" > "$PRODUCT/ramdisk-smt285.gz"
-"$DEGAS" -o "$PRODUCT/boot.img" --base 0 --pagesize 2048 \
-  --kernel "$PRODUCT/kernel-smt285/zImage" --cmdline "console=ttyS1,115200n8" \
-  --ramdisk "$PRODUCT/ramdisk-smt285.gz" --dt "$PRODUCT/kernel-smt285/dt.img" \
-  --signature "$SRC/device/samsung/gtexslte/seandroid.img"
+MKBOOTFS=$OUTD/host/linux-x86/bin/mkbootfs
+MINIGZIP=$OUTD/host/linux-x86/bin/minigzip
+DEGAS=$OUTD/host/linux-x86/bin/degas-mkbootimg
+if [ -x "$MKBOOTFS" ] && [ -x "$MINIGZIP" ]; then
+  "$MKBOOTFS" "$PRODUCT/root" | "$MINIGZIP" > "$PRODUCT/ramdisk-smt285.gz"
+else
+  (cd "$PRODUCT/root" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet | gzip -9n) > "$PRODUCT/ramdisk-smt285.gz"
+fi
+if [ -x "$DEGAS" ]; then
+  "$DEGAS" -o "$PRODUCT/boot.img" --base 0 --pagesize 2048 \
+    --kernel "$PRODUCT/kernel-smt285/zImage" --cmdline "console=ttyS1,115200n8" \
+    --ramdisk "$PRODUCT/ramdisk-smt285.gz" --dt "$PRODUCT/kernel-smt285/dt.img" \
+    --signature "$SRC/device/samsung/gtexslte/seandroid.img"
+else
+  python3 "$HERE/tools/sprdboot.py" create "$PRODUCT/boot.img" "$PRODUCT/kernel-smt285/zImage" \
+    "$PRODUCT/ramdisk-smt285.gz" "$PRODUCT/kernel-smt285/dt.img" "$SRC/device/samsung/gtexslte/seandroid.img"
+fi
+python3 "$HERE/tools/sprdboot.py" info "$PRODUCT/boot.img"
 
 NAME=SMT285-OS-lineage-14.1-$DATE-UNOFFICIAL-gtexslte
 cd "$PRODUCT"

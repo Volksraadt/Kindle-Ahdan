@@ -13,7 +13,8 @@ di 2026**, di atas kerja komunitas jedld / lineage-gtexslte:
 | Kernel 3.10 gagal compile di distro modern (`multiple definition of yylloc`) | `patches/kernel/0001-dtc-...patch` |
 | Lingkungan build Nougat (JDK 8, python2, Jack TLS) susah disiapkan | `docker/Dockerfile` (Ubuntu 20.04) |
 | Langkah build manual dan tersebar | `scripts/docker_run.sh all` satu perintah: sync, build ROM, rebuild kernel, rakit boot.img, paket Odin |
-| Tidak ada CI | `.github/workflows/kernel.yml` membangun kernel otomatis di GitHub Actions |
+| Tidak ada CI | `.github/workflows/kernel.yml` (kernel, ~5 menit) dan `rom.yml` (ROM penuh, bisa dilanjut lewat ccache) di GitHub Actions |
+| Tool boot.img lama cuma biner i386 dan unpacker-nya crash | `tools/sprdboot.py` (Python murni). Diuji: bongkar lalu pasang lagi boot.img/recovery.img stock hasilnya identik byte-per-byte |
 
 ## Apa yang sudah diverifikasi
 
@@ -24,8 +25,33 @@ di 2026**, di atas kerja komunitas jedld / lineage-gtexslte:
 - **Lingkungan Docker diuji**: image `docker/Dockerfile` berhasil dibangun dan kernel berhasil dikompilasi di dalamnya.
 - **Manifest dicek**: 279 repo GitHub di manifest semuanya masih ada, kecuali `hardware_sprd`
   (sudah diganti). Repo AOSP dari googlesource tidak bisa dicek dari lingkungan saya.
+- **Pipeline build ROM disimulasikan**: `build_rom.sh` dijalankan dengan `brunch` tiruan. Rebuild
+  kernel, pemasangan modul, perakitan boot.img, dan paket Odin semuanya jalan.
 - **Belum diverifikasi**: build ROM penuh (butuh ~150 GB disk + beberapa jam) dan uji boot di tablet
   asli. Lihat [docs/STATUS.md](docs/STATUS.md).
+
+## Siap pakai sekarang (tanpa build)
+
+Di folder `smt285-release/` di Project Files:
+
+- `kernel-test/SMT285-OS-kernel-test-stock5.1.1-AQH1.tar.md5`: kernel SMT285-OS dibungkus dengan
+  ramdisk Android 5.1.1 stock. Flash lewat Odin (slot AP) untuk **menguji kernelnya di tablet kamu
+  tanpa mengganti Android**. Kalau boot normal, kernelnya aman dipakai untuk ROM.
+- `stock-rescue/T285XXU0AQH1-stock-boot-recovery.tar.md5`: boot + recovery **stock asli** AQH1
+  (dari dump firmware publik). Flash ini kalau kernel test bikin bootloop.
+
+Lihat [docs/FLASHING.md](docs/FLASHING.md) bagian "Tes kernel dulu".
+
+## Build ROM di GitHub (tanpa PC kuat)
+
+1. Push repo ini ke GitHub sebagai repo **publik** (menit Actions gratis tak terbatas).
+2. Tab **Actions** > *Build ROM SM-T285* > **Run workflow**.
+3. Build pertama di runner 4 core kemungkinan lebih dari 6 jam. Workflow otomatis berhenti rapi di
+   menit ke-300 dan menyimpan ccache. Klik **Re-run all jobs**, run berikutnya melanjutkan lebih cepat.
+4. Hasil (paket Odin + zip TWRP) muncul di bagian *Artifacts* run yang sukses.
+
+Workflow ini belum pernah dijalankan (belum ada repo GitHub-nya), jadi run pertama mungkin perlu
+dibetulin sedikit. Kirim log-nya (artifact `build-log`) kalau gagal.
 
 ## Cara build (PC Linux / WSL2, butuh Docker)
 

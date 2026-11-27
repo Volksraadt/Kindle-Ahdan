@@ -27,10 +27,23 @@ eMMC 8 GB, layar 1280x800, kernel vendor Linux 3.10, firmware terakhir Android 5
   diubah Okt 2017, jadi mungkin ada beberapa perbaikan gralloc/audio bulan Sep-Nov 2017 di
   `hardware_sprd` asli yang hilang. Kalau build gagal di `hardware/sprd`, coba alternatif yang ada
   di komentar `local_manifests/smt285.xml` (`ngoquang2708/android_hardware_sprd`, cm-14.1).
+- ✅ `tools/sprdboot.py` diuji: boot.img dan recovery.img stock AQH1 dibongkar lalu dipasang lagi,
+  hasilnya identik byte-per-byte (termasuk hash header dan tanda SEANDROID).
+- ✅ Paket kernel test (kernel SMT285-OS + ramdisk stock 5.1.1) dirakit dan diverifikasi isinya.
+  `mali.ko` stock dibuang dari ramdisk karena GPU Mali sudah built-in di kernel ini.
+- ✅ `build_rom.sh` disimulasikan end-to-end dengan `brunch` tiruan (2 bug ketemu dan dibetulkan).
 - ❌ Build ROM penuh belum dicoba: lingkungan cloud saya cuma punya 60 GB disk dan tidak bisa
-  mengakses `android.googlesource.com`. GitHub Actions gratis juga cuma ~14 GB disk, jadi build ROM
-  penuh harus di PC sendiri atau VPS (150 GB+).
+  mengakses `android.googlesource.com` (mirror AOSP di GitHub cuma punya sebagian kecil repo).
+  Jalannya sekarang: workflow `rom.yml` di GitHub Actions (runner GitHub bisa akses server Google,
+  disk dikosongkan dulu + out/ di /mnt), atau PC/VPS sendiri (150 GB+).
 - ❌ Belum diuji di tablet asli.
+
+## Kenapa bug rekam video dan Bluetooth belum saya patch
+
+Dua-duanya ada di blob tertutup Spreadtrum (encoder video hardware, stack BT). Mematikan encoder
+hardware sudah dilakukan jedld (commit "hw encoders are broken"). Memperbaikinya butuh tes langsung
+di tablet sambil baca logcat, jadi patch tebakan tanpa perangkat lebih berisiko daripada membantu.
+Setelah ROM boot di tablet kamu, kirim `adb logcat` saat rekam video/BT crash dan itu bisa digarap.
 
 ## Opsi lain yang saya pertimbangkan
 

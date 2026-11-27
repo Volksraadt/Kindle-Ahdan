@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       liblz4-tool libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync \
       schedtool squashfs-tools xsltproc zip unzip zlib1g-dev libwxgtk3.0-gtk3-dev \
       libncurses5 libncurses5-dev lib32ncurses5-dev openjdk-8-jdk \
-      python2 python3 python3-setuptools device-tree-compiler lib32stdc++6 \
+      python2 python3 python3-setuptools device-tree-compiler lib32stdc++6 cpio \
     && rm -rf /var/lib/apt/lists/*
 
 # Build Nougat butuh `python` = python2. Tool `repo` dipanggil eksplisit lewat python3.
@@ -31,6 +31,7 @@ RUN curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o /usr/lo
 COPY local_manifests /opt/smt285/local_manifests
 COPY patches /opt/smt285/patches
 COPY scripts /opt/smt285/scripts
+COPY tools /opt/smt285/tools
 RUN chmod +x /opt/smt285/scripts/*.sh
 
 ENV PATH=/opt/smt285/scripts:$PATH \

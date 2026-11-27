@@ -53,6 +53,21 @@ Cek *Pengaturan > Tentang perangkat > Nomor versi*:
    **Volume Atas + Home + Power** sampai logo TWRP muncul. Kalau terlanjur boot ke Android,
    recovery stock akan menimpa TWRP dan langkah 2-4 harus diulang.
 
+## 3b. (Disarankan) Tes kernel dulu di Android 5.1.1 stock
+
+Sebelum menghabiskan waktu build/flash ROM, cek dulu apakah kernel SMT285-OS boot di tablet kamu.
+
+1. Pastikan firmware kamu **AQH1** (paket test ini pakai ramdisk AQH1).
+2. Download Mode, Odin: `SMT285-OS-kernel-test-stock5.1.1-AQH1.tar.md5` di slot **AP**, Start.
+3. Tablet harus boot ke Android 5.1.1 seperti biasa. Akan muncul tulisan kecil merah
+   "KERNEL IS NOT SEANDROID ENFORCING" di logo awal. Itu normal untuk kernel custom.
+4. Cek: Pengaturan > Tentang > *Versi kernel* harus `3.10.107-...`. Tes Wi-Fi, layar, suara.
+5. Kalau macet di logo lebih dari 5 menit: masuk Download Mode lagi, flash
+   `T285XXU0AQH1-stock-boot-recovery.tar.md5`, dan tablet kembali seperti semula.
+   (Paket rescue ini juga mengembalikan recovery stock, jadi TWRP perlu di-flash ulang.)
+
+Kabari hasilnya. Boot normal artinya separuh risiko ROM sudah terlewati.
+
 ## 4. Backup (jangan dilewati)
 
 Di TWRP: *Backup* > centang **EFS** (wajib), plus Boot, System, Data kalau mau bisa balik ke stock
